@@ -110,8 +110,13 @@ not on PATH.
 | Host: `instagram.com`, `facebook.com`, `x.com`, `twitter.com`, `reddit.com`, `tiktok.com`, `snapchat.com`, `pinterest.com`, `linkedin.com` | Run the content scripts that read each site's own video data, and notice when a new page opens in the tab. |
 | Host: `cdninstagram.com`, `fbcdn.net`, `twimg.com`, `redd.it`, `redditmedia.com`, `tiktokcdn.com`, `tiktokcdn-us.com`, `sc-cdn.net`, `pinimg.com`, `licdn.com` | See the media files those sites load, and download the two tracks that are joined into one MP4. |
 
-The extension has no analytics and no remote code. It sends nothing
-anywhere on its own. Only when the user clicks **Download on
+The extension has no analytics and no remote code. On its own it makes one
+request only: twice a day at most `background.js` asks the GitHub API
+(`api.github.com/repos/asadullah53/snapvideodl-extension/releases/latest`)
+for the latest release number. When it is newer than the manifest version,
+the icon shows NEW and the popup shows a "Download update" banner. Chrome
+never updates an unpacked extension itself, so the user still unzips the new
+version over the old folder and clicks reload. Only when the user clicks **Download on
 snapvideodl.com** does the current page's link go to snapvideodl.com (in
 the opened page's address and box), exactly as if they had pasted it there.
 
@@ -130,3 +135,12 @@ the opened page's address and box), exactly as if they had pasted it there.
 | `icons/` | Drawn by `tools/make-icons.py` (Pillow): round brand-gradient badge with a download arrow |
 | `tools/` | Icon script (not shipped) |
 | `tests/` | Node tests (not shipped) |
+
+## Publish a new version
+
+1. Raise `version` in `manifest.json` (for example 1.2.0 to 1.3.0).
+2. Commit and push.
+3. Make a ZIP of the extension files (no `tests`, no `DEVELOPING.md`) named
+   `snapvideodl-extension.zip`, and publish it:
+   `gh release create v1.3.0 snapvideodl-extension.zip --title "SnapVideoDL 1.3.0"`
+4. Within 12 hours every installed copy shows NEW and a Download update banner.

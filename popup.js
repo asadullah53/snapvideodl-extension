@@ -276,6 +276,29 @@
   }
 
   /* ---------- start ---------- */
+  var GUIDE = 'https://github.com/asadullah53/snapvideodl-extension#update-to-a-new-version';
+  var LATEST_ZIP = 'https://github.com/asadullah53/snapvideodl-extension/releases/latest/download/snapvideodl-extension.zip';
+
+  function showUpdate(u) {
+    var box = document.getElementById('update');
+    if (!box || !u || !u.newer) return;
+    box.textContent = '';
+    box.appendChild(el('p', { text: 'New version ' + u.latest + ' is ready (you have ' + u.mine + ').' }));
+    var dl = el('a', { class: 'save primary', href: u.zip || LATEST_ZIP, target: '_blank', rel: 'noopener', text: 'Download update' });
+    var how = el('a', { class: 'how', href: GUIDE, target: '_blank', rel: 'noopener', text: 'How to update' });
+    box.appendChild(el('div', { class: 'update-row' }, [dl, how]));
+    box.hidden = false;
+  }
+
+  function checkForUpdate() {
+    try {
+      chrome.runtime.sendMessage({ type: 'getUpdate' }, function (u) {
+        void chrome.runtime.lastError;
+        showUpdate(u);
+      });
+    } catch (e) { /* ignore */ }
+  }
+
   function load() {
     // popup.html?tab=<id> shows another tab's videos (used by the tests).
     var forced = Number(new URLSearchParams(location.search).get('tab'));
@@ -296,6 +319,8 @@
       }, 350);
     });
   }
+
+  checkForUpdate();
 
   document.getElementById('refresh').addEventListener('click', function () {
     main.textContent = '';

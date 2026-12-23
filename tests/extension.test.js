@@ -276,3 +276,13 @@ test('new sites: TikTok, Snapchat, Pinterest, LinkedIn', () => {
   assert.strictEqual(C.classify('https://web.whatsapp.com/x.mp4', 'video/mp4'), null);
 });
 
+test('version compare for the update check', () => {
+  assert.deepStrictEqual(C.parseVersion('v1.2.0'), [1, 2, 0]);
+  assert.deepStrictEqual(C.parseVersion('1.10'), [1, 10, 0]);
+  assert.strictEqual(C.parseVersion('latest'), null);
+  assert.strictEqual(C.isNewer('v1.2.0', '1.1.0'), true);
+  assert.strictEqual(C.isNewer('1.10.0', '1.9.9'), true);
+  assert.strictEqual(C.isNewer('1.1.0', '1.1.0'), false);
+  assert.strictEqual(C.isNewer('1.0.9', '1.1.0'), false);
+  assert.strictEqual(C.isNewer('junk', '1.1.0'), false);
+});

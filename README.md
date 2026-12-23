@@ -40,6 +40,10 @@ Done. Open a video, play it for a few seconds, then click the SnapVideoDL icon.
 
 ## Update to a new version
 
+When a new version is out, the SnapVideoDL icon shows a green **NEW** and the
+popup shows **Download update**. Chrome does not update hand-installed
+extensions by itself, so do this (one minute):
+
 1. Download the new ZIP and unzip it **over the same folder** (replace the files).
 2. Open `chrome://extensions` and click the reload arrow on the SnapVideoDL card.
 
@@ -58,7 +62,7 @@ videos or videos whose owner allows it.
 
 ## Privacy
 
-The extension has no analytics and sends nothing on its own. It only looks at
+The extension has no analytics and sends nothing about you. Twice a day at most it asks GitHub for the latest version number, to tell you when an update is ready. It only looks at
 the video files the open tab loads, and that list stays in your browser until
 it closes. A page link goes to snapvideodl.com only when you click
 **Download on snapvideodl.com**. Full policy:

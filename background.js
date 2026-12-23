@@ -131,8 +131,61 @@ chrome.tabs.onUpdated.addListener(function (tabId, info) {
 });
 chrome.tabs.onRemoved.addListener(function (tabId) { delete siteFills[tabId]; });
 
+// Update check. The extension is installed by hand from GitHub, so Chrome
+// never updates it. Twice a day at most it asks GitHub for the latest release
+// number (nothing about the user is sent) and, when there is a newer one,
+// shows NEW on the icon and an update banner in the popup.
+var RELEASES_API = 'https://api.github.com/repos/asadullah53/snapvideodl-extension/releases/latest';
+var CHECK_EVERY = 12 * 60 * 60 * 1000;
+
+function showUpdateBadge(latest) {
+  var mine = chrome.runtime.getManifest().version;
+  var on = !!latest && C.isNewer(latest, mine);
+  chrome.action.setBadgeText({ text: on ? 'NEW' : '' });
+  if (on) chrome.action.setBadgeBackgroundColor({ color: '#22c55e' });
+  return on;
+}
+
+function checkUpdate(force) {
+  return chrome.storage.local.get('update').then(function (got) {
+    var u = got.update || {};
+    if (!force && u.checkedAt && Date.now() - u.checkedAt < CHECK_EVERY) return u;
+    return fetch(RELEASES_API, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rel) {
+        var next = { checkedAt: Date.now(), latest: u.latest || '', zip: u.zip || '', notes: u.notes || '' };
+        if (rel && C.parseVersion(rel.tag_name)) {
+          next.latest = String(rel.tag_name).replace(/^v/, '');
+          next.notes = String(rel.html_url || '');
+          (rel.assets || []).forEach(function (a) {
+            if (/\.zip$/i.test(a.name || '')) next.zip = String(a.browser_download_url || '');
+          });
+        }
+        return chrome.storage.local.set({ update: next }).then(function () { return next; });
+      })
+      .catch(function () { return u; });
+  }).then(function (u) {
+    showUpdateBadge(u.latest);
+    return u;
+  });
+}
+
+chrome.runtime.onStartup.addListener(function () { checkUpdate(false); });
+chrome.runtime.onInstalled.addListener(function () { checkUpdate(true); });
+checkUpdate(false);
+
 chrome.runtime.onMessage.addListener(function (msg, sender, reply) {
   if (!msg || typeof msg !== 'object') return;
+
+  if (msg.type === 'getUpdate') {
+    if (sender.tab || sender.id !== chrome.runtime.id) return;
+    checkUpdate(!!msg.force).then(function (u) {
+      var mine = chrome.runtime.getManifest().version;
+      reply({ mine: mine, latest: u.latest || '', zip: u.zip || '', notes: u.notes || '',
+        newer: !!u.latest && C.isNewer(u.latest, mine) });
+    });
+    return true;
+  }
 
   if (msg.type === 'openSite') {
     // Only from the popup, only to our own site, only for a web link.
